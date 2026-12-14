@@ -18,7 +18,13 @@ if 'exam_platform.db' in DATABASE_URL or 'exam_platform.db' in str(SQLITE_TEST_P
     raise RuntimeError("[SECURITY ERROR] Online Backend is strictly forbidden from connecting to exam_platform.db!")
 
 # Teacher Pre-Shared Authentication Secret (Server-Side Environment Variable)
-TEACHER_ONLINE_SECRET = os.environ.get('TEACHER_ONLINE_SECRET', 'examora-cloud-secret-token-prod-2026')
+# Never ship a fallback credential: production must provide this secret explicitly.
+TEACHER_ONLINE_SECRET = os.environ.get('TEACHER_ONLINE_SECRET', '').strip()
+if not TEACHER_ONLINE_SECRET:
+    raise RuntimeError(
+        "[SECURITY ERROR] TEACHER_ONLINE_SECRET is required. "
+        "Configure a new, strong secret in the server environment before startup."
+    )
 
 # CORS policy
 ENVIRONMENT = os.environ.get('ENVIRONMENT', 'production').lower()
