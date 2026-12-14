@@ -1,0 +1,25 @@
+name: Security Tests
+
+on:
+  pull_request:
+    branches: ["master"]
+  push:
+    branches: ["security/require-teacher-secret"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  config-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run teacher-secret configuration tests
+        run: python -m unittest discover -s online_backend/tests -p "test_config_security.py" -v
